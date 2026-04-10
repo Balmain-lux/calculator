@@ -1,0 +1,189 @@
+﻿<Window x:Class="calculator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:calculator"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    
+    <Window.Resources>
+        <!-- Стили для различных типов кнопок -->
+        <Style x:Key="NumberButtonStyle" TargetType="Button">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="Foreground" Value="#ffffff" />
+            <Setter Property="Background" Value="#333333" />
+            <Setter Property="BorderBrush" Value="#555555" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#444444" />
+                                <Setter Property="BorderBrush" Value="#666666" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#222222" />
+                                <Setter Property="BorderBrush" Value="#777777" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OperationButtonStyle" TargetType="Button" BasedOn="{StaticResource NumberButtonStyle}">
+            <Setter Property="Background" Value="#ff9500" />
+            <Setter Property="Foreground" Value="#ffffff" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#ffaa33" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#cc7700" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="FunctionButtonStyle" TargetType="Button" BasedOn="{StaticResource NumberButtonStyle}">
+            <Setter Property="Background" Value="#5e5e5e" />
+            <Setter Property="Foreground" Value="#ffffff" />
+            <Setter Property="FontSize" Value="18" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#707070" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#4a4a4a" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ClearButtonStyle" TargetType="Button" BasedOn="{StaticResource NumberButtonStyle}">
+            <Setter Property="Background" Value="#a5a5a5" />
+            <Setter Property="Foreground" Value="#000000" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#b5b5b5" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#959595" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- История вычислений -->
+        <TextBlock Grid.Row="0" 
+                   Text="{Binding History}"
+                   FontSize="14"
+                   FontFamily="Consolas"
+                   Foreground="#888888"
+                   Margin="10,10,10,0"
+                   HorizontalAlignment="Right"
+                   TextAlignment="Right"/>
+
+        <!-- Дисплей -->
+        <Border Grid.Row="1" 
+                Background="#000000" 
+                Margin="10" 
+                CornerRadius="5"
+                BorderBrush="#444444"
+                BorderThickness="1">
+            <TextBox x:Name="Display"
+                     Text="{Binding DisplayText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                     FontSize="36"
+                     FontFamily="Consolas"
+                     Foreground="#ffffff"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Padding="10"
+                     IsReadOnly="True"
+                     TextAlignment="Right"
+                     VerticalContentAlignment="Center"
+                     HorizontalContentAlignment="Right"
+                     CaretBrush="White"/>
+        </Border>
+
+        <!-- Клавиатура калькулятора -->
+        <Grid Grid.Row="2" Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Первый ряд - специальные функции -->
+            <UniformGrid Grid.Row="0" Rows="1" Columns="5" Margin="0,0,0,5">
+                <Button Content="x²" Command="{Binding SquareCommand}" Style="{StaticResource FunctionButtonStyle}"/>
+                <Button Content="xʸ" Command="{Binding PowerCommand}" Style="{StaticResource FunctionButtonStyle}"/>
+                <Button Content="√x" Command="{Binding SquareRootCommand}" Style="{StaticResource FunctionButtonStyle}"/>
+                <Button Content="n!" Command="{Binding FactorialCommand}" Style="{StaticResource FunctionButtonStyle}"/>
+                <Button Content="%" Command="{Binding PercentCommand}" Style="{StaticResource FunctionButtonStyle}"/>
+            </UniformGrid>
+
+            <!-- Второй ряд - очистка и память -->
+            <UniformGrid Grid.Row="1" Rows="1" Columns="4" Margin="0,0,0,5">
+                <Button Content="CE" Command="{Binding ClearEntryCommand}" Style="{StaticResource ClearButtonStyle}"/>
+                <Button Content="C" Command="{Binding ClearCommand}" Style="{StaticResource ClearButtonStyle}"/>
+                <Button Content="⌫" Command="{Binding BackspaceCommand}" Style="{StaticResource ClearButtonStyle}"/>
+                <Button Content="±" Command="{Binding NegateCommand}" Style="{StaticResource ClearButtonStyle}"/>
+            </UniformGrid>
+
+            <!-- Третий ряд - цифры и операции -->
+            <UniformGrid Grid.Row="2" Rows="1" Columns="4" Margin="0,0,0,5">
+                <Button Content="7" Command="{Binding NumberCommand}" CommandParameter="7" Style="{StaticResource NumberButtonStyle}"/>
+                <Button Content="8" Command="{Binding NumberCommand}" CommandParameter="8" Style="{StaticResource NumberButtonStyle}"/>
+                <Button Content="9" Command="{Binding NumberCommand}" CommandParameter="9" Style="{StaticResource NumberButtonStyle}"/>
+                <Button Content="÷" Command="{Binding DivideCommand}" Style="{StaticResource OperationButtonStyle}"/>
+            </UniformGrid>
+
+            <!-- Четвертый ряд -->
+            <UniformGrid Grid.Row="3" Rows="1" Columns="4" Margin="0,0,0,5">
+                <Button Content="4" Command="{Binding NumberCommand}" CommandParameter="4" Style="{StaticResource NumberButtonStyle}"/>
+                <Button Content="5" Command="{Binding NumberCommand}" CommandParameter="5" Style="{StaticResource NumberButtonStyle}"/>
+                <Button Content="6" Command="{Binding NumberCommand}" CommandParameter="6" Style="{StaticResource NumberButtonStyle}"/>
+                <Button Content="×" Command="{Binding MultiplyCommand}" Style="{StaticResource OperationButtonStyle}"/>
+            </UniformGrid>
+
+            <!-- Пятый ряд -->
+            <UniformGrid Grid.Row="4" Rows="1" Columns="4" Margin="0,0,0,5">
+                <Button Content="1" Command="{Binding NumberCommand}" CommandParameter="1" Style="{StaticResource NumberButtonStyle}"/>
+                <Button Content="2" Command="{Binding NumberCommand}" CommandParameter="2" Style="{StaticResource NumberButtonStyle}"/>
+                <Button Content="3" Command="{Binding NumberCommand}" CommandParameter="3" Style="{StaticResource NumberButtonStyle}"/>
+                <Button Content="-" Command="{Binding SubtractCommand}" Style="{StaticResource OperationButtonStyle}"/>
+            </UniformGrid>
+
+            <!-- Шестой ряд -->
+            <UniformGrid Grid.Row="5" Rows="1" Columns="4">
+                <Button Content="0" Command="{Binding NumberCommand}" CommandParameter="0" Style="{StaticResource NumberButtonStyle}"/>
+                <Button Content="," Command="{Binding DecimalCommand}" Style="{StaticResource NumberButtonStyle}"/>
+                <Button Content="=" Command="{Binding EqualsCommand}" Style="{StaticResource OperationButtonStyle}"/>
+                <Button Content="+" Command="{Binding AddCommand}" Style="{StaticResource OperationButtonStyle}"/>
+            </UniformGrid>
+        </Grid>
+    </Grid>
+    
+</Window>
